@@ -1,0 +1,10 @@
+[
+    {
+        "function": "loads",
+        "arg": "encoded"
+    },
+    {
+        "function": "dumps",
+        "arg": "decoded"
+    }
+]

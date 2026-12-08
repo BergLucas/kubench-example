@@ -1,0 +1,46 @@
+{{- range .Values.entries }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: "{{ $.Values.name }}-{{ .configuration }}"
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $.Values.name }}
+spec:
+  completions: {{ .runs }}
+  parallelism: {{ $.Values.parallelism }}
+  completionMode: Indexed
+  backoffLimit: {{ $.Values.backoffLimit }}
+  ttlSecondsAfterFinished: {{ $.Values.ttlSecondsAfterFinished }}
+  activeDeadlineSeconds: {{ $.Values.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $.Values.name }}
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: {{ $.Values.runAsUser }}
+        runAsGroup: {{ $.Values.runAsGroup }}
+        runAsNonRoot: true
+      volumes:
+        - name: pvc
+          persistentVolumeClaim:
+            claimName: {{ $.Values.claimName }}
+      containers:
+        - name: bench
+          image: {{ .image }}
+          imagePullPolicy: Always
+          args: {{- .args | toYaml | nindent 12 }}
+          volumeMounts:
+            - name: pvc
+              mountPath: /pvc
+          resources:
+            requests:
+              cpu: "1"
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+{{- end }}

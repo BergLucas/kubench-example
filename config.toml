@@ -1,0 +1,40 @@
+[build]
+name = "json-bench"
+
+[config.stdlib]
+image = "berglucas/kubench-example:stdlib"
+runs = 2
+args = [
+    "--repetitions",
+    "10",
+    "--data-path",
+    "/pvc/data/data.json",
+    "--targets-path",
+    "/pvc/data/targets.json",
+    "--results-path",
+    "/pvc/results/stdlib/",
+]
+
+[config.orjson]
+image = "berglucas/kubench-example:orjson"
+runs = 2
+args = [
+    "--repetitions",
+    "10",
+    "--data-path",
+    "/pvc/data/data.json",
+    "--targets-path",
+    "/pvc/data/targets.json",
+    "--results-path",
+    "/pvc/results/orjson/",
+]
+
+[test]
+docker-options = [
+    "-v",
+    "./results:/pvc/results:z",
+    "-v",
+    "./data:/pvc/data:z",
+    "--network",
+    "host",
+]

@@ -1,0 +1,12 @@
+services:
+  stdlib:
+    image: berglucas/kubench-example:stdlib
+    build:
+      context: .
+      target: stdlib
+
+  orjson:
+    image: berglucas/kubench-example:orjson
+    build:
+      context: .
+      target: orjson
