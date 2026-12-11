@@ -27,5 +27,6 @@ kubench watch
 kubench results-sync
 ```
 
-Each repetition writes a `metrics.csv` (seconds, exit) per config and target
-under `results/<config>/<target>/`.
+Each pod reads `JOB_COMPLETION_INDEX` and maps it to a target and a repetition
+(`target = index % len(targets)`, `repeat = index // len(targets)`), then writes
+a `<repeat>.csv` (seconds, exit) under `results/<config>/<target>/`.

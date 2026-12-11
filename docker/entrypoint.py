@@ -13,7 +13,6 @@ import json_parser
 def main() -> int:
     parser = ArgumentParser()
 
-    parser.add_argument("--repetitions", type=int)
     parser.add_argument("--data-path", type=str)
     parser.add_argument("--targets-path", type=str)
     parser.add_argument("--results-path", type=str)
@@ -21,7 +20,6 @@ def main() -> int:
     args = parser.parse_args()
 
     index = int(os.environ["JOB_COMPLETION_INDEX"])
-    repetitions: int = args.repetitions
     data_path: str = args.data_path
     targets_path: str = args.targets_path
     results_path: str = args.results_path
@@ -32,7 +30,8 @@ def main() -> int:
     with open(data_path) as f:
         data = json.load(f)
 
-    target: dict[str, str] = targets[index]
+    target: dict[str, str] = targets[index % len(targets)]
+    repeat = index // len(targets)
     function_name = target["function"]
     arg_name = target["arg"]
 
@@ -48,31 +47,30 @@ def main() -> int:
 
     run_path.mkdir(parents=True, exist_ok=True)
 
-    metrics_path = run_path / "metrics.csv"
+    metrics_path = run_path / f"{repeat}.csv"
 
-    print(f"function={function_name} repetitions={repetitions}")
+    print(f"function={function_name} repeat={repeat}")
 
     with metrics_path.open("w") as f:
         writer = csv.writer(f)
 
         writer.writerow(("seconds", "exit"))
 
-        for repeat in range(repetitions):
-            started = time.perf_counter()
+        started = time.perf_counter()
 
-            try:
-                function(arg)
-            except BaseException as error:  # noqa: BLE001
-                print(f"repeat {repeat}: {error}")
-                exit_code = 1
-            else:
-                exit_code = 0
+        try:
+            function(arg)
+        except BaseException as error:  # noqa: BLE001
+            print(error)
+            exit_code = 1
+        else:
+            exit_code = 0
 
-            seconds = time.perf_counter() - started
+        seconds = time.perf_counter() - started
 
-            writer.writerow((f"{seconds:.6f}", exit_code))
+        writer.writerow((f"{seconds:.6f}", exit_code))
 
-            print(f"repeat {repeat}: {seconds:.4f}s")
+        print(f"time: {seconds:.4f}s")
 
     return 0
 

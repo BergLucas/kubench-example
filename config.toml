@@ -3,10 +3,8 @@ name = "json-bench"
 
 [config.stdlib]
 image = "berglucas/kubench-example:stdlib"
-runs = 2
+runs = 20 # 2 targets * 10 repetitions
 args = [
-    "--repetitions",
-    "10",
     "--data-path",
     "/pvc/data/data.json",
     "--targets-path",
@@ -17,10 +15,8 @@ args = [
 
 [config.orjson]
 image = "berglucas/kubench-example:orjson"
-runs = 2
+runs = 20 # 2 targets * 10 repetitions
 args = [
-    "--repetitions",
-    "10",
     "--data-path",
     "/pvc/data/data.json",
     "--targets-path",
